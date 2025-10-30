@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Photography Services - Eight{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title fade-in-up">Photography Services</h1>
+        <p class="page-subtitle fade-in-up">Capturing moments that tell your story</p>
+    </div>
+</section>
+
+<!-- Photography Services -->
+<section class="content-section">
+    <div class="container">
+        <div class="services-detail-grid">
+            <div class="service-detail-card fade-in-left">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">Portrait Photography</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>Portrait Photography</h3>
+                    <p>Professional portrait sessions that capture your personality and essence. Perfect for personal branding, family photos, and special occasions.</p>
+                    <ul class="service-features">
+                        <li>Individual & Family Portraits</li>
+                        <li>Professional Headshots</li>
+                        <li>Studio & Outdoor Sessions</li>
+                        <li>High-Resolution Digital Files</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="service-detail-card fade-in-right">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">Event Photography</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>Event Photography</h3>
+                    <p>Comprehensive coverage of your special events, from corporate gatherings to weddings and celebrations.</p>
+                    <ul class="service-features">
+                        <li>Wedding Photography</li>
+                        <li>Corporate Events</li>
+                        <li>Birthday Parties & Celebrations</li>
+                        <li>Full-Day Coverage Available</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="service-detail-card fade-in-left">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">Commercial Photography</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>Commercial Photography</h3>
+                    <p>High-quality product and commercial photography to showcase your business in the best light.</p>
+                    <ul class="service-features">
+                        <li>Product Photography</li>
+                        <li>Food & Restaurant Photography</li>
+                        <li>Real Estate Photography</li>
+                        <li>Advertising & Marketing Shoots</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="service-detail-card fade-in-right">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">Fashion Photography</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>Fashion Photography</h3>
+                    <p>Creative fashion shoots that highlight style, elegance, and brand identity.</p>
+                    <ul class="service-features">
+                        <li>Editorial Fashion Shoots</li>
+                        <li>Lookbook Photography</li>
+                        <li>Model Portfolio Development</li>
+                        <li>Brand Campaign Photography</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Portfolio Gallery -->
+<section class="portfolio-section">
+    <div class="container">
+        <h2 class="section-title fade-in-up">Our Photography Portfolio</h2>
+        <div class="portfolio-grid">
+            <div class="portfolio-item fade-in-up" style="animation-delay: 0.1s">
+                <div class="portfolio-image">Sample 1</div>
+            </div>
+            <div class="portfolio-item fade-in-up" style="animation-delay: 0.2s">
+                <div class="portfolio-image">Sample 2</div>
+            </div>
+            <div class="portfolio-item fade-in-up" style="animation-delay: 0.3s">
+                <div class="portfolio-image">Sample 3</div>
+            </div>
+            <div class="portfolio-item fade-in-up" style="animation-delay: 0.4s">
+                <div class="portfolio-image">Sample 4</div>
+            </div>
+            <div class="portfolio-item fade-in-up" style="animation-delay: 0.5s">
+                <div class="portfolio-image">Sample 5</div>
+            </div>
+            <div class="portfolio-item fade-in-up" style="animation-delay: 0.6s">
+                <div class="portfolio-image">Sample 6</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content fade-in-up">
+            <h2>Book Your Photography Session</h2>
+            <p>Let's capture your special moments together</p>
+            <a href="{{ url_for('contact') }}" class="btn btn-primary btn-large">Get in Touch</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

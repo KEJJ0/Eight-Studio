@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Content Management - Eight{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title fade-in-up">Content Management</h1>
+        <p class="page-subtitle fade-in-up">Strategic content that engages and converts</p>
+    </div>
+</section>
+
+<!-- Content Services -->
+<section class="content-section">
+    <div class="container">
+        <div class="services-detail-grid">
+            <div class="service-detail-card fade-in-left">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">Content Strategy</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>Content Strategy</h3>
+                    <p>Develop comprehensive content strategies aligned with your business goals.</p>
+                    <ul class="service-features">
+                        <li>Content Audit & Analysis</li>
+                        <li>Audience Research</li>
+                        <li>Content Calendar Planning</li>
+                        <li>KPI Definition & Tracking</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="service-detail-card fade-in-right">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">Content Creation</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>Content Creation</h3>
+                    <p>High-quality content that resonates with your audience and drives engagement.</p>
+                    <ul class="service-features">
+                        <li>Blog Posts & Articles</li>
+                        <li>Social Media Content</li>
+                        <li>Video Scripts</li>
+                        <li>Email Newsletters</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="service-detail-card fade-in-left">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">SEO Content</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>SEO Content Writing</h3>
+                    <p>Optimized content that ranks well and attracts organic traffic.</p>
+                    <ul class="service-features">
+                        <li>Keyword Research</li>
+                        <li>SEO-Optimized Articles</li>
+                        <li>Meta Descriptions</li>
+                        <li>Content Optimization</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="service-detail-card fade-in-right">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">Social Media</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>Social Media Management</h3>
+                    <p>Complete social media management to build and engage your community.</p>
+                    <ul class="service-features">
+                        <li>Platform Management</li>
+                        <li>Content Scheduling</li>
+                        <li>Community Engagement</li>
+                        <li>Analytics & Reporting</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Content Types -->
+<section class="content-types-section">
+    <div class="container">
+        <h2 class="section-title fade-in-up">Content We Create</h2>
+        <div class="content-types-grid">
+            <div class="content-type-card fade-in-up" style="animation-delay: 0.1s">
+                <h3>Blog Posts</h3>
+                <p>Engaging articles that establish thought leadership</p>
+            </div>
+            <div class="content-type-card fade-in-up" style="animation-delay: 0.2s">
+                <h3>Social Media</h3>
+                <p>Compelling posts for all major platforms</p>
+            </div>
+            <div class="content-type-card fade-in-up" style="animation-delay: 0.3s">
+                <h3>Email Campaigns</h3>
+                <p>Newsletters that drive conversions</p>
+            </div>
+            <div class="content-type-card fade-in-up" style="animation-delay: 0.4s">
+                <h3>Video Scripts</h3>
+                <p>Scripts that tell your story effectively</p>
+            </div>
+            <div class="content-type-card fade-in-up" style="animation-delay: 0.5s">
+                <h3>Website Copy</h3>
+                <p>Persuasive copy that converts visitors</p>
+            </div>
+            <div class="content-type-card fade-in-up" style="animation-delay: 0.6s">
+                <h3>Case Studies</h3>
+                <p>Success stories that build credibility</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Benefits -->
+<section class="benefits-section">
+    <div class="container">
+        <h2 class="section-title fade-in-up">Why Content Matters</h2>
+        <div class="benefits-grid">
+            <div class="benefit-item fade-in-left">
+                <div class="benefit-icon">🎯</div>
+                <h3>Targeted Reach</h3>
+                <p>Connect with your ideal audience through strategic content</p>
+            </div>
+            <div class="benefit-item fade-in-right">
+                <div class="benefit-icon">📈</div>
+                <h3>Increased Engagement</h3>
+                <p>Build meaningful relationships with your community</p>
+            </div>
+            <div class="benefit-item fade-in-left">
+                <div class="benefit-icon">💡</div>
+                <h3>Brand Authority</h3>
+                <p>Establish yourself as an industry leader</p>
+            </div>
+            <div class="benefit-item fade-in-right">
+                <div class="benefit-icon">🚀</div>
+                <h3>Business Growth</h3>
+                <p>Drive conversions and achieve your goals</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content fade-in-up">
+            <h2>Let's Create Content That Converts</h2>
+            <p>Start your content strategy today</p>
+            <a href="{{ url_for('contact') }}" class="btn btn-primary btn-large">Get Started</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Eight{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-header fade-in-up">
+            <h1>Admin Dashboard</h1>
+            <p>Welcome back, {{ current_user.full_name }}</p>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="stats-cards">
+            <div class="stat-card fade-in-up" style="animation-delay: 0.1s">
+                <div class="stat-card-icon">👥</div>
+                <div class="stat-card-content">
+                    <h3>{{ users|length }}</h3>
+                    <p>Total Users</p>
+                </div>
+            </div>
+            <div class="stat-card fade-in-up" style="animation-delay: 0.2s">
+                <div class="stat-card-icon">📸</div>
+                <div class="stat-card-content">
+                    <h3>{{ users|selectattr('department', 'equalto', 'photographer')|list|length }}</h3>
+                    <p>Photographers</p>
+                </div>
+            </div>
+            <div class="stat-card fade-in-up" style="animation-delay: 0.3s">
+                <div class="stat-card-icon">🎨</div>
+                <div class="stat-card-content">
+                    <h3>{{ users|selectattr('department', 'equalto', 'designer')|list|length }}</h3>
+                    <p>Designers</p>
+                </div>
+            </div>
+            <div class="stat-card fade-in-up" style="animation-delay: 0.4s">
+                <div class="stat-card-icon">📝</div>
+                <div class="stat-card-content">
+                    <h3>{{ users|selectattr('department', 'equalto', 'content_manager')|list|length }}</h3>
+                    <p>Content Managers</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="dashboard-actions fade-in-up">
+            <button class="btn btn-primary" id="addEmployeeBtn">
+                Add New Employee
+            </button>
+        </div>
+        
+        <!-- Users Table -->
+        <div class="dashboard-content fade-in-up">
+            <h2>All Users</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Full Name</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Department</th>
+                            <th>Role</th>
+                            <th>Created At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.full_name }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.phone or 'N/A' }}</td>
+                            <td>
+                                <span class="badge badge-{{ user.department }}">
+                                    {{ user.department|replace('_', ' ')|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-{{ user.role }}">
+                                    {{ user.role|title }}
+                                </span>
+                            </td>
+                            <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Add Employee Modal -->
+<div id="addEmployeeModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Add New Employee</h2>
+            <button class="modal-close" id="closeModal">&times;</button>
+        </div>
+        <form id="addEmployeeForm" class="modal-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="full_name" class="form-input" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-input" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-input" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="tel" name="phone" class="form-input">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Department</label>
+                <select name="department" class="form-input" required>
+                    <option value="">Select Department</option>
+                    <option value="photographer">Photographer</option>
+                    <option value="designer">Designer</option>
+                    <option value="content_manager">Content Manager</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-input" required minlength="6">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" name="confirm_password" class="form-input" required minlength="6">
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                <button type="submit" class="btn btn-primary">Add Employee</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

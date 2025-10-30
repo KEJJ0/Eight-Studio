@@ -1,300 +1,343 @@
 import os
-from dotenv import load_dotenv
-
-# Load environment variables from .env
-load_dotenv()
-
-
-from flask import Flask, render_template, request, jsonify, redirect, url_for, flash
-from flask_sqlalchemy import SQLAlchemy
-from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, FileField, SelectField
-from wtforms.validators import DataRequired, Email
-from werkzeug.utils import secure_filename
-from flask_mail import Mail, Message
 from datetime import datetime
-import json
+from functools import wraps
+from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, session
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+from flask_wtf import FlaskForm
+from flask_wtf.csrf import CSRFProtect
+from wtforms import StringField, PasswordField, SelectField, TextAreaField
+from wtforms.validators import DataRequired, Email, Length, EqualTo
+import bcrypt
 
 app = Flask(__name__)
 
-# Secret key for sessions & CSRF (from .env or fallback)
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'a_very_secret_key')
-
-# Database
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///eight_studio.db'
+# Configuration
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'eight-agency-super-secret-key-2025')
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///eight_agency.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-
-# File uploads
-app.config['UPLOAD_FOLDER'] = 'static/uploads'
-app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16 MB
-upload_folder = app.config.get('UPLOAD_FOLDER', 'static/uploads')
-os.makedirs(upload_folder, exist_ok=True)
-
-# Mail settings (values pulled from your .env)
-app.config.update(
-    MAIL_SERVER='smtp.gmail.com',
-    MAIL_PORT=587,
-    MAIL_USE_TLS=True,
-    MAIL_USERNAME=os.environ.get('MAIL_USERNAME'),
-    MAIL_PASSWORD=os.environ.get('MAIL_PASSWORD'),
-    MAIL_DEFAULT_SENDER=("Eight Studio", os.environ.get('MAIL_USERNAME'))
-
-)
+app.config['WTF_CSRF_ENABLED'] = True
+app.config['WTF_CSRF_TIME_LIMIT'] = None
 
 # Initialize extensions
-mail = Mail(app)
 db = SQLAlchemy(app)
+csrf = CSRFProtect(app)
+login_manager = LoginManager(app)
+login_manager.login_view = 'login'
+login_manager.login_message = 'Please log in to access this page.'
 
 # Models
-class Contact(db.Model):
+class User(UserMixin, db.Model):
+    __tablename__ = 'users'
+    
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(120), nullable=False)
+    full_name = db.Column(db.String(100), nullable=False)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
     phone = db.Column(db.String(20))
-    message = db.Column(db.Text, nullable=False)
-    service_type = db.Column(db.String(50))
+    department = db.Column(db.String(50))
+    role = db.Column(db.String(20), nullable=False, default='user')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
-    def to_dict(self):
-        return {
-            'id': self.id,
-            'name': self.name,
-            'email': self.email,
-            'phone': self.phone,
-            'message': self.message,
-            'service_type': self.service_type,
-            'created_at': self.created_at.isoformat()
-        }
-
-class Portfolio(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(200), nullable=False)
-    description = db.Column(db.Text)
-    category = db.Column(db.String(50), nullable=False)
-    image_path = db.Column(db.String(200))
-    video_url = db.Column(db.String(500))
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    is_featured = db.Column(db.Boolean, default=False)
-
-    def to_dict(self):
-        return {
-            'id': self.id,
-            'title': self.title,
-            'description': self.description,
-            'category': self.category,
-            'image_path': self.image_path,
-            'video_url': self.video_url,
-            'created_at': self.created_at.isoformat(),
-            'is_featured': self.is_featured
-        }
-
-class Service(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    description = db.Column(db.Text, nullable=False)
-    icon = db.Column(db.String(50))
-    price_range = db.Column(db.String(100))
-    is_active = db.Column(db.Boolean, default=True)
-
-    def to_dict(self):
-        return {
-            'id': self.id,
-            'name': self.name,
-            'description': self.description,
-            'icon': self.icon,
-            'price_range': self.price_range,
-            'is_active': self.is_active
-        }
+    
+    def set_password(self, password):
+        self.password_hash = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    
+    def check_password(self, password):
+        return bcrypt.checkpw(password.encode('utf-8'), self.password_hash.encode('utf-8'))
+    
+    def is_admin(self):
+        return self.role == 'admin'
+    
+    def __repr__(self):
+        return f'<User {self.username}>'
 
 # Forms
-class ContactForm(FlaskForm):
-    name = StringField('الاسم', validators=[DataRequired()])
-    email = StringField('البريد الإلكتروني', validators=[DataRequired(), Email()])
-    phone = StringField('رقم الهاتف')
-    service_type = SelectField('نوع الخدمة', choices=[
-        ('photography', 'التصوير الفوتوغرافي'),
-        ('videography', 'التصوير السينمائي'),
-        ('graphic_design', 'التصميم الجرافيكي'),
-        ('web_development', 'تطوير المواقع'),
-        ('ui_ux', 'تصميم UI/UX'),
-        ('commercial', 'التصوير التجاري')
-    ])
-    message = TextAreaField('الرسالة', validators=[DataRequired()])
+class LoginForm(FlaskForm):
+    username = StringField('Username', validators=[DataRequired(), Length(min=3, max=50)])
+    password = PasswordField('Password', validators=[DataRequired()])
 
-class PortfolioForm(FlaskForm):
-    title = StringField('العنوان', validators=[DataRequired()])
-    description = TextAreaField('الوصف')
-    category = SelectField('الفئة', choices=[
-        ('photography', 'التصوير الفوتوغرافي'),
-        ('videography', 'التصوير السينمائي'),
-        ('graphic_design', 'التصميم الجرافيكي'),
-        ('web_development', 'تطوير المواقع')
+class AddEmployeeForm(FlaskForm):
+    full_name = StringField('Full Name', validators=[DataRequired(), Length(min=2, max=100)])
+    username = StringField('Username', validators=[DataRequired(), Length(min=3, max=50)])
+    password = PasswordField('Password', validators=[DataRequired(), Length(min=6)])
+    confirm_password = PasswordField('Confirm Password', validators=[DataRequired(), EqualTo('password')])
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    phone = StringField('Phone', validators=[Length(max=20)])
+    department = SelectField('Department', choices=[
+        ('photographer', 'Photographer'),
+        ('designer', 'Designer'),
+        ('content_manager', 'Content Manager')
     ], validators=[DataRequired()])
-    image = FileField('الصورة')
-    video_url = StringField('رابط الفيديو (YouTube)')
 
-# Home & Contact (merged)
-@app.route('/', methods=['GET', 'POST'])
-def index():
+class ContactForm(FlaskForm):
+    name = StringField('Name', validators=[DataRequired(), Length(min=2, max=100)])
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    phone = StringField('Phone', validators=[Length(max=20)])
+    message = TextAreaField('Message', validators=[DataRequired(), Length(min=10)])
+
+# Flask-Login user loader
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
+
+# Role-based access decorators
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated or not current_user.is_admin():
+            flash('You do not have permission to access this page.', 'danger')
+            return redirect(url_for('home'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+def department_required(dept):
+    def decorator(f):
+        @wraps(f)
+        def decorated_function(*args, **kwargs):
+            if not current_user.is_authenticated:
+                return redirect(url_for('login'))
+            if not current_user.is_admin() and current_user.department != dept:
+                flash('You do not have permission to access this page.', 'danger')
+                return redirect(url_for('user_dashboard'))
+            return f(*args, **kwargs)
+        return decorated_function
+    return decorator
+
+# Security headers
+@app.after_request
+def set_security_headers(response):
+    response.headers['Content-Security-Policy'] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "img-src 'self' data: https:; "
+    )
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'SAMEORIGIN'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    return response
+
+# Public Routes
+@app.route('/')
+def home():
+    return render_template('home.html')
+
+@app.route('/photography')
+def photography():
+    return render_template('photography.html')
+
+@app.route('/design')
+def design():
+    return render_template('design.html')
+
+@app.route('/content-management')
+def content_management():
+    return render_template('content_management.html')
+
+@app.route('/websites')
+def websites():
+    return render_template('websites.html')
+
+@app.route('/about')
+def about():
+    return render_template('about.html')
+
+@app.route('/contact', methods=['GET', 'POST'])
+def contact():
     form = ContactForm()
     if form.validate_on_submit():
-        # حفظ الرسالة
-        contact = Contact(
-            name=form.name.data,
-            email=form.email.data,
-            phone=form.phone.data,
-            message=form.message.data,
-            service_type=form.service_type.data
-        )
-        db.session.add(contact)
-        db.session.commit()
+        flash('Thank you for your message! We will get back to you soon.', 'success')
+        return redirect(url_for('contact'))
+    return render_template('contact.html', form=form)
 
-        # إرسال إشعار بالإيميل
-        msg = Message(
-            subject=f"رسالة جديدة من {form.name.data}",
-            sender=app.config['MAIL_USERNAME'],
-            recipients=['qrand4081@gmail.com']
-        )
-        msg.body = f"""
-لديك رسالة جديدة عبر نموذج التواصل:
-الاسم: {form.name.data}
-البريد: {form.email.data}
-الجوال: {form.phone.data}
-نوع الخدمة: {form.service_type.data}
-الرسالة:
-{form.message.data}
-"""
-        mail.send(msg)
+# Authentication Routes
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if current_user.is_authenticated:
+        if current_user.is_admin():
+            return redirect(url_for('admin_dashboard'))
+        else:
+            return redirect(url_for('user_dashboard'))
+    
+    form = LoginForm()
+    if form.validate_on_submit():
+        user = User.query.filter_by(username=form.username.data).first()
+        if user and user.check_password(form.password.data):
+            login_user(user)
+            
+            # Role-based redirect
+            if user.is_admin():
+                return redirect(url_for('admin_dashboard'))
+            elif user.department == 'photographer':
+                return redirect(url_for('photographer_dashboard'))
+            elif user.department == 'designer':
+                return redirect(url_for('designer_dashboard'))
+            elif user.department == 'content_manager':
+                return redirect(url_for('content_manager_dashboard'))
+            else:
+                return redirect(url_for('user_dashboard'))
+        else:
+            flash('Invalid username or password', 'danger')
+    
+    return render_template('login.html', form=form)
 
-        flash('تم إرسال رسالتك بنجاح! سنتواصل معك قريباً.', 'success')
-        return redirect(url_for('index'))
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    flash('You have been logged out successfully.', 'success')
+    return redirect(url_for('home'))
 
-    # عند GET أو فشل التحقق
-    featured_portfolio = Portfolio.query.filter_by(is_featured=True).limit(6).all()
-    services = Service.query.filter_by(is_active=True).all()
-    return render_template('index.html',
-                           form=form,
-                           portfolio_items=featured_portfolio,
-                           services=services)
+# Admin Routes
+@app.route('/admin/dashboard')
+@login_required
+@admin_required
+def admin_dashboard():
+    users = User.query.all()
+    return render_template('admin/dashboard.html', users=users)
 
-# API للأقسام
-@app.route('/api/contact', methods=['POST'])
-def api_contact():
+@app.route('/admin/add-employee', methods=['POST'])
+@login_required
+@admin_required
+def add_employee():
     try:
         data = request.get_json()
-        contact = Contact(
-            name=data.get('name'),
-            email=data.get('email'),
-            phone=data.get('phone'),
-            message=data.get('message'),
-            service_type=data.get('service_type')
+        
+        # Check if username or email already exists
+        if User.query.filter_by(username=data['username']).first():
+            return jsonify({'success': False, 'message': 'Username already exists'}), 400
+        
+        if User.query.filter_by(email=data['email']).first():
+            return jsonify({'success': False, 'message': 'Email already exists'}), 400
+        
+        # Create new employee
+        new_user = User(
+            full_name=data['full_name'],
+            username=data['username'],
+            email=data['email'],
+            phone=data.get('phone', ''),
+            department=data['department'],
+            role='user'
         )
-        db.session.add(contact)
+        new_user.set_password(data['password'])
+        
+        db.session.add(new_user)
         db.session.commit()
-        return jsonify({'success': True, 'message': 'تم إرسال رسالتك بنجاح!'}), 201
-    except:
-        return jsonify({'success': False, 'message': 'حدث خطأ'}), 500
+        
+        return jsonify({
+            'success': True,
+            'message': 'Employee added successfully',
+            'user': {
+                'id': new_user.id,
+                'full_name': new_user.full_name,
+                'username': new_user.username,
+                'email': new_user.email,
+                'department': new_user.department
+            }
+        }), 201
+    
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'message': str(e)}), 500
 
-@app.route('/api/portfolio')
-def api_portfolio():
-    category = request.args.get('category')
-    query = Portfolio.query
-    if category:
-        query = query.filter_by(category=category)
-    items = query.order_by(Portfolio.created_at.desc()).all()
-    return jsonify([i.to_dict() for i in items])
+# User Dashboard Routes
+@app.route('/user/dashboard')
+@login_required
+def user_dashboard():
+    return render_template('user/dashboard.html')
 
-@app.route('/api/services')
-def api_services():
-    services = Service.query.filter_by(is_active=True).all()
-    return jsonify([s.to_dict() for s in services])
+@app.route('/photographer/dashboard')
+@login_required
+@department_required('photographer')
+def photographer_dashboard():
+    return render_template('photographer/dashboard.html')
 
-@app.route('/portfolio')
-def portfolio():
-    category = request.args.get('category')
-    query = Portfolio.query
-    if category:
-        query = query.filter_by(category=category)
-    items = query.order_by(Portfolio.created_at.desc()).all()
-    categories = [c[0] for c in db.session.query(Portfolio.category).distinct().all()]
-    return render_template('portfolio.html',
-                           portfolio_items=items,
-                           categories=categories,
-                           selected_category=category)
+@app.route('/designer/dashboard')
+@login_required
+@department_required('designer')
+def designer_dashboard():
+    return render_template('designer/dashboard.html')
 
-@app.route('/services')
-def services():
-    services = Service.query.filter_by(is_active=True).all()
-    return render_template('services.html', services=services)
+@app.route('/content-manager/dashboard')
+@login_required
+@department_required('content_manager')
+def content_manager_dashboard():
+    return render_template('content_manager/dashboard.html')
 
-# Admin
-@app.route('/admin')
-def admin_dashboard():
-    contacts_count = Contact.query.count()
-    portfolio_count = Portfolio.query.count()
-    services_count = Service.query.count()
-    recent_contacts = Contact.query.order_by(Contact.created_at.desc()).limit(5).all()
-    return render_template('admin/dashboard.html',
-                           contacts_count=contacts_count,
-                           portfolio_count=portfolio_count,
-                           services_count=services_count,
-                           recent_contacts=recent_contacts)
-
-@app.route('/admin/contacts')
-def admin_contacts():
-    page = request.args.get('page', 1, type=int)
-    contacts = Contact.query.order_by(Contact.created_at.desc()).paginate(page=page, per_page=20, error_out=False)
-    return render_template('admin/contacts.html', contacts=contacts)
-
-@app.route('/admin/portfolio')
-def admin_portfolio():
-    page = request.args.get('page', 1, type=int)
-    items = Portfolio.query.order_by(Portfolio.created_at.desc()).paginate(page=page, per_page=12, error_out=False)
-    return render_template('admin/portfolio.html', portfolio_items=items)
-
-@app.route('/admin/portfolio/add', methods=['GET', 'POST'])
-def admin_add_portfolio():
-    form = PortfolioForm()
-    if form.validate_on_submit():
-        filename = None
-        if form.image.data and allowed_file(form.image.data.filename):
-            filename = secure_filename(form.image.data.filename)
-            form.image.data.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-        p = Portfolio(
-            title=form.title.data,
-            description=form.description.data,
-            category=form.category.data,
-            image_path=filename,
-            video_url=form.video_url.data
-        )
-        db.session.add(p)
-        db.session.commit()
-        flash('تم إضافة العمل بنجاح!', 'success')
-        return redirect(url_for('admin_portfolio'))
-    return render_template('admin/add_portfolio.html', form=form)
-
-@app.route('/admin/services')
-def admin_services():
-    services = Service.query.all()
-    return render_template('admin/services.html', services=services)
-
-# Utility
-def allowed_file(filename):
-    allowed = {'png','jpg','jpeg','gif','mp4','mov','avi'}
-    return '.' in filename and filename.rsplit('.',1)[1].lower() in allowed
-
-def extract_youtube_id(url):
-    if 'youtube.com/watch?v=' in url:
-        return url.split('watch?v=')[1].split('&')[0]
-    if 'youtu.be/' in url:
-        return url.split('youtu.be/')[1].split('?')[0]
-    return None
-
+# Database initialization
 def init_db():
     with app.app_context():
         db.create_all()
-        print("✅ Tables created")
+        
+        # Check if admins already exist
+        if not User.query.filter_by(username='morad').first():
+            admin1 = User(
+                full_name='Morad Admin',
+                username='morad',
+                email='morad@eight.com',
+                phone='+966501234567',
+                department='admin',
+                role='admin'
+            )
+            admin1.set_password('morad123')
+            db.session.add(admin1)
+        
+        if not User.query.filter_by(username='omar').first():
+            admin2 = User(
+                full_name='Omar Admin',
+                username='omar',
+                email='omar@eight.com',
+                phone='+966507654321',
+                department='admin',
+                role='admin'
+            )
+            admin2.set_password('omar123')
+            db.session.add(admin2)
+        
+        # Add sample employees
+        if not User.query.filter_by(username='photographer1').first():
+            photographer = User(
+                full_name='Ahmed Al-Photographer',
+                username='photographer1',
+                email='photographer@eight.com',
+                phone='+966501111111',
+                department='photographer',
+                role='user'
+            )
+            photographer.set_password('photo123')
+            db.session.add(photographer)
+        
+        if not User.query.filter_by(username='designer1').first():
+            designer = User(
+                full_name='Sara Al-Designer',
+                username='designer1',
+                email='designer@eight.com',
+                phone='+966502222222',
+                department='designer',
+                role='user'
+            )
+            designer.set_password('design123')
+            db.session.add(designer)
+        
+        if not User.query.filter_by(username='content1').first():
+            content_manager = User(
+                full_name='Khalid Al-Content',
+                username='content1',
+                email='content@eight.com',
+                phone='+966503333333',
+                department='content_manager',
+                role='user'
+            )
+            content_manager.set_password('content123')
+            db.session.add(content_manager)
+        
+        db.session.commit()
+        print("✅ Database initialized with seed data")
+        print("👤 Admin users: morad/morad123, omar/omar123")
+        print("👤 Employees: photographer1/photo123, designer1/design123, content1/content123")
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     init_db()
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)

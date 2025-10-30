@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - Eight{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-header fade-in-up">
+            <h1>User Dashboard</h1>
+            <p>Welcome back, {{ current_user.full_name }}</p>
+        </div>
+        
+        <!-- User Info Card -->
+        <div class="user-info-card fade-in-up">
+            <div class="user-info-header">
+                <div class="user-avatar">{{ current_user.full_name[0] }}</div>
+                <div class="user-details">
+                    <h2>{{ current_user.full_name }}</h2>
+                    <p>{{ current_user.department|replace('_', ' ')|title }}</p>
+                </div>
+            </div>
+            <div class="user-info-body">
+                <div class="info-item">
+                    <span class="info-label">Username:</span>
+                    <span class="info-value">{{ current_user.username }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ current_user.email }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Phone:</span>
+                    <span class="info-value">{{ current_user.phone or 'Not provided' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Role:</span>
+                    <span class="info-value">{{ current_user.role|title }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Links -->
+        <div class="quick-links fade-in-up">
+            <h2>Quick Access</h2>
+            <div class="quick-links-grid">
+                {% if current_user.department == 'photographer' %}
+                    <a href="{{ url_for('photographer_dashboard') }}" class="quick-link-card">
+                        <div class="quick-link-icon">📸</div>
+                        <h3>Photography Dashboard</h3>
+                        <p>Access your photography tools</p>
+                    </a>
+                {% elif current_user.department == 'designer' %}
+                    <a href="{{ url_for('designer_dashboard') }}" class="quick-link-card">
+                        <div class="quick-link-icon">🎨</div>
+                        <h3>Design Dashboard</h3>
+                        <p>Access your design tools</p>
+                    </a>
+                {% elif current_user.department == 'content_manager' %}
+                    <a href="{{ url_for('content_manager_dashboard') }}" class="quick-link-card">
+                        <div class="quick-link-icon">📝</div>
+                        <h3>Content Dashboard</h3>
+                        <p>Access your content tools</p>
+                    </a>
+                {% endif %}
+                
+                <a href="{{ url_for('home') }}" class="quick-link-card">
+                    <div class="quick-link-icon">🏠</div>
+                    <h3>Home</h3>
+                    <p>Return to homepage</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

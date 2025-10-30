@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Photographer Dashboard - Eight{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-header fade-in-up">
+            <h1>Photographer Dashboard</h1>
+            <p>Welcome, {{ current_user.full_name }}</p>
+        </div>
+        
+        <!-- Photography Tools -->
+        <div class="tools-grid">
+            <div class="tool-card fade-in-up" style="animation-delay: 0.1s">
+                <div class="tool-icon">📸</div>
+                <h3>Photo Gallery</h3>
+                <p>Manage your photography portfolio</p>
+                <button class="btn btn-secondary">View Gallery</button>
+            </div>
+            
+            <div class="tool-card fade-in-up" style="animation-delay: 0.2s">
+                <div class="tool-icon">📅</div>
+                <h3>Bookings</h3>
+                <p>View and manage photo sessions</p>
+                <button class="btn btn-secondary">View Bookings</button>
+            </div>
+            
+            <div class="tool-card fade-in-up" style="animation-delay: 0.3s">
+                <div class="tool-icon">⚙️</div>
+                <h3>Equipment</h3>
+                <p>Track your photography equipment</p>
+                <button class="btn btn-secondary">Manage Equipment</button>
+            </div>
+            
+            <div class="tool-card fade-in-up" style="animation-delay: 0.4s">
+                <div class="tool-icon">👥</div>
+                <h3>Clients</h3>
+                <p>Manage client information</p>
+                <button class="btn btn-secondary">View Clients</button>
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="recent-activity fade-in-up">
+            <h2>Recent Activity</h2>
+            <div class="activity-list">
+                <div class="activity-item">
+                    <div class="activity-icon">📸</div>
+                    <div class="activity-content">
+                        <h4>New Photo Session</h4>
+                        <p>Wedding photography scheduled for next week</p>
+                        <span class="activity-time">2 hours ago</span>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">✅</div>
+                    <div class="activity-content">
+                        <h4>Project Completed</h4>
+                        <p>Corporate headshots delivered to client</p>
+                        <span class="activity-time">1 day ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

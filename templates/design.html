@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Design Services - Eight{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title fade-in-up">Design Services</h1>
+        <p class="page-subtitle fade-in-up">Creating visual experiences that inspire</p>
+    </div>
+</section>
+
+<!-- Design Services -->
+<section class="content-section">
+    <div class="container">
+        <div class="services-detail-grid">
+            <div class="service-detail-card fade-in-left">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">Brand Identity</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>Brand Identity Design</h3>
+                    <p>Comprehensive brand identity solutions that establish your unique presence in the market.</p>
+                    <ul class="service-features">
+                        <li>Logo Design & Development</li>
+                        <li>Brand Guidelines</li>
+                        <li>Color Palette & Typography</li>
+                        <li>Business Card Design</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="service-detail-card fade-in-right">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">UI/UX Design</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>UI/UX Design</h3>
+                    <p>User-centered design that creates intuitive and engaging digital experiences.</p>
+                    <ul class="service-features">
+                        <li>Website & App Interface Design</li>
+                        <li>User Experience Research</li>
+                        <li>Wireframing & Prototyping</li>
+                        <li>Usability Testing</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="service-detail-card fade-in-left">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">Print Design</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>Print Design</h3>
+                    <p>Professional print materials that make a lasting impression.</p>
+                    <ul class="service-features">
+                        <li>Brochures & Flyers</li>
+                        <li>Posters & Banners</li>
+                        <li>Packaging Design</li>
+                        <li>Magazine & Book Layout</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="service-detail-card fade-in-right">
+                <div class="service-detail-image">
+                    <div class="placeholder-image">Digital Graphics</div>
+                </div>
+                <div class="service-detail-content">
+                    <h3>Digital Graphics</h3>
+                    <p>Eye-catching digital graphics for all your online marketing needs.</p>
+                    <ul class="service-features">
+                        <li>Social Media Graphics</li>
+                        <li>Email Templates</li>
+                        <li>Banner Ads</li>
+                        <li>Infographics</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Design Process -->
+<section class="process-section">
+    <div class="container">
+        <h2 class="section-title fade-in-up">Our Design Process</h2>
+        <div class="process-grid">
+            <div class="process-step fade-in-up" style="animation-delay: 0.1s">
+                <div class="process-number">01</div>
+                <h3>Discovery</h3>
+                <p>Understanding your brand, goals, and target audience</p>
+            </div>
+            <div class="process-step fade-in-up" style="animation-delay: 0.2s">
+                <div class="process-number">02</div>
+                <h3>Concept</h3>
+                <p>Developing creative concepts and design directions</p>
+            </div>
+            <div class="process-step fade-in-up" style="animation-delay: 0.3s">
+                <div class="process-number">03</div>
+                <h3>Design</h3>
+                <p>Creating polished designs with attention to detail</p>
+            </div>
+            <div class="process-step fade-in-up" style="animation-delay: 0.4s">
+                <div class="process-number">04</div>
+                <h3>Delivery</h3>
+                <p>Finalizing and delivering all design assets</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Portfolio -->
+<section class="portfolio-section">
+    <div class="container">
+        <h2 class="section-title fade-in-up">Design Portfolio</h2>
+        <div class="portfolio-grid">
+            <div class="portfolio-item fade-in-up" style="animation-delay: 0.1s">
+                <div class="portfolio-image">Logo Design</div>
+            </div>
+            <div class="portfolio-item fade-in-up" style="animation-delay: 0.2s">
+                <div class="portfolio-image">Brand Identity</div>
+            </div>
+            <div class="portfolio-item fade-in-up" style="animation-delay: 0.3s">
+                <div class="portfolio-image">UI Design</div>
+            </div>
+            <div class="portfolio-item fade-in-up" style="animation-delay: 0.4s">
+                <div class="portfolio-image">Print Design</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content fade-in-up">
+            <h2>Ready to Elevate Your Brand?</h2>
+            <p>Let's create something beautiful together</p>
+            <a href="{{ url_for('contact') }}" class="btn btn-primary btn-large">Start Your Project</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

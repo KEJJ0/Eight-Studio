@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Content Manager Dashboard - Eight{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-header fade-in-up">
+            <h1>Content Manager Dashboard</h1>
+            <p>Welcome, {{ current_user.full_name }}</p>
+        </div>
+        
+        <!-- Content Tools -->
+        <div class="tools-grid">
+            <div class="tool-card fade-in-up" style="animation-delay: 0.1s">
+                <div class="tool-icon">📝</div>
+                <h3>Content Calendar</h3>
+                <p>Plan and schedule content</p>
+                <button class="btn btn-secondary">View Calendar</button>
+            </div>
+            
+            <div class="tool-card fade-in-up" style="animation-delay: 0.2s">
+                <div class="tool-icon">📊</div>
+                <h3>Analytics</h3>
+                <p>Track content performance</p>
+                <button class="btn btn-secondary">View Analytics</button>
+            </div>
+            
+            <div class="tool-card fade-in-up" style="animation-delay: 0.3s">
+                <div class="tool-icon">✍️</div>
+                <h3>Draft Posts</h3>
+                <p>Manage content drafts</p>
+                <button class="btn btn-secondary">View Drafts</button>
+            </div>
+            
+            <div class="tool-card fade-in-up" style="animation-delay: 0.4s">
+                <div class="tool-icon">🔍</div>
+                <h3>SEO Tools</h3>
+                <p>Optimize content for search</p>
+                <button class="btn btn-secondary">SEO Dashboard</button>
+            </div>
+        </div>
+        
+        <!-- Content Stats -->
+        <div class="content-stats fade-in-up">
+            <h2>Content Statistics</h2>
+            <div class="stats-grid-small">
+                <div class="stat-item-small">
+                    <h3>24</h3>
+                    <p>Published Posts</p>
+                </div>
+                <div class="stat-item-small">
+                    <h3>8</h3>
+                    <p>Drafts</p>
+                </div>
+                <div class="stat-item-small">
+                    <h3>156</h3>
+                    <p>Total Views</p>
+                </div>
+                <div class="stat-item-small">
+                    <h3>42</h3>
+                    <p>Engagements</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="recent-activity fade-in-up">
+            <h2>Recent Activity</h2>
+            <div class="activity-list">
+                <div class="activity-item">
+                    <div class="activity-icon">📝</div>
+                    <div class="activity-content">
+                        <h4>Blog Post Published</h4>
+                        <p>"10 Tips for Better Content Marketing"</p>
+                        <span class="activity-time">2 hours ago</span>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">📅</div>
+                    <div class="activity-content">
+                        <h4>Content Scheduled</h4>
+                        <p>Social media posts for next week</p>
+                        <span class="activity-time">1 day ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
